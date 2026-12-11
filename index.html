@@ -1,78 +1,77 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KodsFin</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KodsFin 3.3 — Gestão Financeira</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div id="welcome" class="welcome">
-    <div class="welcome-card">
-      <div class="logo">K</div>
-      <h1>KodsFin</h1>
-      <p>Seu controle financeiro simples.</p>
-      <div class="welcome-actions">
-        <button id="openFileBtn" class="btn primary">Abrir KodsFin.xlsx</button>
-        <label class="btn ghost">Abrir pelo navegador
-          <input id="fileInput" type="file" accept=".xlsx,.xls" hidden>
-        </label>
-        <button id="newFileBtn" class="btn secondary">Criar novo arquivo</button>
-      </div>
-      <small>Os dados ficam no arquivo Excel. Nada é enviado para um servidor. Ao abrir um arquivo, o botão Salvar sobrescreve o mesmo Excel.</small>
+<div class="shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-icon">K</div><div><b>KodsFin</b><small>GESTÃO FINANCEIRA</small></div></div>
+    <div class="side-label">GESTÃO</div>
+    <nav>
+      <button class="nav active" data-view="dashboard"><span>◫</span> Visão geral</button>
+      <button class="nav" data-view="lancamentos"><span>↕</span> Lançamentos</button>
+      <button class="nav" data-view="contas"><span>▣</span> Contas a pagar</button>
+      <button class="nav" data-view="receitas"><span>↗</span> Contas a receber</button>
+      <button class="nav" data-view="planejamento"><span>◷</span> Planejamento</button>
+      <button class="nav" data-view="investimentos"><span>◈</span> Investimentos</button>
+      <button class="nav" data-view="cartoes"><span>▤</span> Cartões e bancos</button>
+    </nav>
+    <div class="side-label second">SISTEMA</div>
+    <nav>
+      <button class="nav" data-view="categorias"><span>☷</span> Categorias</button>
+      <button class="nav" data-view="dados"><span>⇅</span> Dados e Excel</button>
+    </nav>
+    <div class="side-bottom">
+      <div class="status-dot"><i></i><span id="saveState">Salvamento automático ativo</span></div>
+      <div class="side-foot">KodsFin <span>v3.3</span></div>
     </div>
-  </div>
-
-  <div id="app" class="app hidden">
-    <aside class="sidebar">
-      <div class="brand"><span class="brand-mark">K</span><span>KodsFin</span></div>
-      <nav>
-        <button data-view="dashboard" class="nav-btn active">Dashboard</button>
-        <button data-view="lancamentos" class="nav-btn">Lançamentos</button>
-        <button data-view="contas" class="nav-btn">Contas</button>
-        <button data-view="receitas" class="nav-btn">Receitas</button>
-        <button data-view="planejamento" class="nav-btn">Planejamento</button>
-        <button data-view="categorias" class="nav-btn">Categorias</button>
-      </nav>
-      <div class="sidebar-bottom">
-        <div id="fileName" class="file-name">Nenhum arquivo</div>
-        <button id="saveBtn" class="btn primary full">💾 Salvar Excel</button>
-        <button id="saveCopyBtn" class="btn ghost full">Salvar uma cópia</button>
-        <button id="reloadBtn" class="btn ghost full">Abrir outro arquivo</button>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div class="head-left"><button class="mobile-menu" id="mobileMenu">☰</button><div><div class="eyebrow">CONTROLE FINANCEIRO · BASE FINANÇAS</div><h1 id="pageTitle">Visão geral</h1></div></div>
+      <div class="head-actions">
+        <select id="yearFilter" class="filter-select" aria-label="Ano"></select>
+        <select id="monthFilter" class="filter-select" aria-label="Mês"></select>
+        <button class="btn btn-ghost" id="importBtn">↑ Importar Excel</button>
+        <button class="btn btn-primary" id="newEntryBtn">＋ Novo lançamento</button>
       </div>
-    </aside>
-
-    <main class="main">
-      <header class="topbar">
-        <button id="mobileMenu" class="icon-btn">☰</button>
-        <div>
-          <h2 id="pageTitle">Dashboard</h2>
-          <div id="todayLabel" class="muted"></div>
-        </div>
-        <div class="top-actions">
-          <button id="quickExpense" class="btn danger">+ Despesa</button>
-          <button id="quickIncome" class="btn success">+ Receita</button>
-        </div>
-      </header>
-
-      <section id="content"></section>
-    </main>
-  </div>
-
-  <div id="modal" class="modal hidden">
-    <div class="modal-card">
-      <div class="modal-header">
-        <h3 id="modalTitle">Novo lançamento</h3>
-        <button id="closeModal" class="icon-btn">×</button>
+    </header>
+    <div id="content"></div>
+    <footer class="footer"><span>KodsFin · Seus dados ficam neste navegador e nos arquivos Excel que você exportar.</span><span id="footerCount"></span></footer>
+  </main>
+</div>
+<input type="file" id="excelInput" accept=".xlsx,.xls" hidden>
+<div class="modal-backdrop hidden" id="modal">
+  <div class="modal">
+    <div class="modal-head"><div><div class="eyebrow">REGISTRO FINANCEIRO</div><h2 id="modalTitle">Novo lançamento</h2></div><button class="close" id="closeModal">×</button></div>
+    <form id="entryForm">
+      <div class="form-grid">
+        <label class="field"><span>Tipo</span><select name="Tipo" id="entryType"><option>Despesa</option><option>Receita</option><option>Investimento</option><option>Lazer</option></select></label>
+        <label class="field"><span>Data / mês de referência</span><input type="date" name="Data" required></label>
+        <label class="field span2"><span>Descrição</span><input name="Descrição" required placeholder="Ex.: Mercado, salário, aporte..."></label>
+        <label class="field"><span>Categoria</span><input name="Categoria" list="categoryList" placeholder="Selecione ou digite"></label>
+        <label class="field"><span>Conta / banco / cartão</span><input name="Conta" placeholder="Ex.: Nubank, Itaú, C6..."></label>
+        <label class="field"><span>Valor (R$)</span><input name="Valor" type="number" step="0.01" min="0" required placeholder="0,00"></label>
+        <label class="field"><span>Status</span><select name="Status" id="entryStatus"><option>Pago</option><option>Recebido</option><option>Pendente</option><option>Histórico</option><option>Cancelado</option></select></label>
+        <label class="field"><span>Origem</span><select name="Origem"><option>Manual</option><option>Histórico Excel</option></select></label>
+        <label class="field span2"><span>Observação</span><textarea name="Observação" rows="2" placeholder="Opcional"></textarea></label>
       </div>
-      <form id="entryForm"></form>
-    </div>
+      <datalist id="categoryList"></datalist>
+      <div class="modal-actions"><button type="button" class="btn btn-ghost" id="cancelModal">Cancelar</button><button class="btn btn-primary" type="submit">Salvar lançamento</button></div>
+    </form>
   </div>
-
-  <div id="toast" class="toast"></div>
-  <script src="script.js"></script>
-</body>
-</html>
+</div>
+<div class="toast" id="toast"></div>
+<script src="historico.js"></script>
+<script src="cartoes.js"></script>
+<script src="app.js"></script>
+</body></html>
